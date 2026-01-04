@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
+import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -13,6 +14,9 @@ async function bootstrap() {
 
   // Global validation pipe
   app.useGlobalPipes(new ZodValidationPipe());
+
+  // Global exception filter
+  app.useGlobalFilters(new HttpExceptionFilter());
 
   const port =
     configService.get<number>('APP_PORT') ||

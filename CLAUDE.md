@@ -54,3 +54,9 @@ This document contains the rules and guidelines for the Claude AI assistant work
 - **Maintain test coverage**: Ensure that new features and changes are covered by appropriate tests.
 - **Follow existing test patterns**: Use the same testing patterns and conventions found in existing test files.
 
+### 7. API Documentation (Swagger)
+- **Update Swagger when API changes**: Always update Swagger/OpenAPI documentation when making changes to API endpoints.
+- **Update for new endpoints**: When adding new endpoints, ensure they are properly documented with Swagger decorators (`@ApiTags()`, `@ApiOperation()`, `@ApiResponse()`, etc.).
+- **Update for request/response changes**: When modifying request DTOs or response types, update the corresponding Swagger documentation to reflect the changes.
+- **Keep documentation in sync**: Ensure Swagger documentation accurately reflects the current API implementation, including all parameters, request bodies, and response schemas.
+

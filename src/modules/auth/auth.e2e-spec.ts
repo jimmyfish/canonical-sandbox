@@ -1,7 +1,8 @@
 import 'reflect-metadata';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ZodValidationPipe } from 'nestjs-zod';
 import { DataSource } from 'typeorm';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -44,13 +45,7 @@ describe('Auth E2E', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
+    app.useGlobalPipes(new ZodValidationPipe());
     await app.init();
 
     // Get DataSource for cleanup
@@ -109,10 +104,12 @@ describe('Auth E2E', () => {
         .send(registerDto)
         .expect(201);
 
-      expect(response.body).toHaveProperty('id');
-      expect(response.body).toHaveProperty('username', 'testuser');
-      expect(response.body).toHaveProperty('email', 'test@example.com');
-      expect(response.body).not.toHaveProperty('password');
+      expect(response.body).toHaveProperty('status', 'success');
+      expect(response.body).toHaveProperty('data');
+      expect(response.body.data).toHaveProperty('id');
+      expect(response.body.data).toHaveProperty('username', 'testuser');
+      expect(response.body.data).toHaveProperty('email', 'test@example.com');
+      expect(response.body.data).not.toHaveProperty('password');
     });
 
     it('should fail with invalid email', async () => {
@@ -358,10 +355,137 @@ describe('Auth E2E', () => {
           .expect(400);
       }
     });
+
+    it('should fail with username containing spaces', async () => {
+      const invalidUsernames = [
+        'My Username',
+        'user name',
+        'user  name',
+        ' username',
+        'username ',
+        'user name test',
+      ];
+
+      for (const username of invalidUsernames) {
+        const registerDto = {
+          username,
+          email: `test${Date.now()}@example.com`,
+          password: 'password123',
+        };
+
+        await request(app.getHttpServer())
+          .post('/auth/register')
+          .send(registerDto)
+          .expect(400);
+      }
+    });
+
+    it('should fail with username containing uppercase letters', async () => {
+      const invalidUsernames = [
+        'MyUsername',
+        'USERNAME',
+        'UserName',
+        'userName',
+        'My_Username',
+        'USER_name',
+      ];
+
+      for (const username of invalidUsernames) {
+        const registerDto = {
+          username,
+          email: `test${Date.now()}@example.com`,
+          password: 'password123',
+        };
+
+        await request(app.getHttpServer())
+          .post('/auth/register')
+          .send(registerDto)
+          .expect(400);
+      }
+    });
+
+    it('should fail with username containing special characters (except underscore)', async () => {
+      const invalidUsernames = [
+        'MY!@£$%Username',
+        'user@name',
+        'user#name',
+        'user$name',
+        'user%name',
+        'user^name',
+        'user&name',
+        'user*name',
+        'user(name)',
+        'user-name',
+        'user.name',
+        'user+name',
+        'user=name',
+        'user[name]',
+        'user{name}',
+        'user|name',
+        'user\\name',
+        'user/name',
+        'user?name',
+        'user<name>',
+        'user,name',
+        'user;name',
+        'user:name',
+        'user"name',
+        "user'name",
+        'user~name',
+        'user`name',
+      ];
+
+      for (const username of invalidUsernames) {
+        const registerDto = {
+          username,
+          email: `test${Date.now()}@example.com`,
+          password: 'password123',
+        };
+
+        await request(app.getHttpServer())
+          .post('/auth/register')
+          .send(registerDto)
+          .expect(400);
+      }
+    });
+
+    it('should accept valid username with only lowercase, numbers, and underscore', async () => {
+      const validUsernames = [
+        'validuser',
+        'user123',
+        'user_name',
+        'user_123',
+        'a_b_c',
+        '123user',
+        'user_',
+        '_user',
+        'u_s_e_r',
+      ];
+
+      for (const username of validUsernames) {
+        const registerDto = {
+          username,
+          email: `test${Date.now()}${Math.random()}@example.com`,
+          password: 'password123',
+        };
+
+        const response = await request(app.getHttpServer())
+          .post('/auth/register')
+          .send(registerDto)
+          .expect(201);
+
+        expect(response.body).toHaveProperty('status', 'success');
+        expect(response.body.data).toHaveProperty('username', username);
+
+        // Clean up
+        const userRepository = dataSource.getRepository(User);
+        await userRepository.delete({ email: registerDto.email });
+      }
+    });
   });
 
   describe('POST /auth/login', () => {
-    it('should login with valid credentials', async () => {
+    it('should login with valid email credentials', async () => {
       // First register a user
       const registerDto = {
         username: 'logintest',
@@ -373,9 +497,9 @@ describe('Auth E2E', () => {
         .post('/auth/register')
         .send(registerDto);
 
-      // Then login
+      // Then login with email
       const loginDto = {
-        email: 'login@example.com',
+        identifier: 'login@example.com',
         password: 'password123',
       };
 
@@ -384,16 +508,48 @@ describe('Auth E2E', () => {
         .send(loginDto)
         .expect(201);
 
-      expect(response.body).toHaveProperty('access_token');
-      expect(response.body).toHaveProperty('refresh_token');
-      expect(response.body).toHaveProperty('user');
-      expect(response.body.user).toHaveProperty('id');
-      expect(response.body.user).toHaveProperty('email', 'login@example.com');
+      expect(response.body).toHaveProperty('status', 'success');
+      expect(response.body.data).toHaveProperty('access_token');
+      expect(response.body.data).toHaveProperty('refresh_token');
+      expect(response.body.data).toHaveProperty('user');
+      expect(response.body.data.user).toHaveProperty('id');
+      expect(response.body.data.user).toHaveProperty('email', 'login@example.com');
+    });
+
+    it('should login with valid username credentials', async () => {
+      // First register a user
+      const registerDto = {
+        username: 'logintest',
+        email: 'login@example.com',
+        password: 'password123',
+      };
+
+      await request(app.getHttpServer())
+        .post('/auth/register')
+        .send(registerDto);
+
+      // Then login with username
+      const loginDto = {
+        identifier: 'logintest',
+        password: 'password123',
+      };
+
+      const response = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send(loginDto)
+        .expect(201);
+
+      expect(response.body).toHaveProperty('status', 'success');
+      expect(response.body.data).toHaveProperty('access_token');
+      expect(response.body.data).toHaveProperty('refresh_token');
+      expect(response.body.data).toHaveProperty('user');
+      expect(response.body.data.user).toHaveProperty('id');
+      expect(response.body.data.user).toHaveProperty('username', 'logintest');
     });
 
     it('should fail with invalid credentials (non-existent user)', async () => {
       const loginDto = {
-        email: 'nonexistent@example.com',
+        identifier: 'nonexistent@example.com',
         password: 'wrongpassword',
       };
 
@@ -418,7 +574,7 @@ describe('Auth E2E', () => {
 
       // Try to login with wrong password
       const loginDto = {
-        email: 'wrongpass@example.com',
+        identifier: 'wrongpass@example.com',
         password: 'wrongpassword123', // Wrong password
       };
 
@@ -432,7 +588,7 @@ describe('Auth E2E', () => {
       await userRepository.delete({ email: 'wrongpass@example.com' });
     });
 
-    it('should fail with missing email', async () => {
+    it('should fail with missing identifier', async () => {
       const loginDto = {
         password: 'password123',
       };
@@ -445,7 +601,7 @@ describe('Auth E2E', () => {
 
     it('should fail with missing password', async () => {
       const loginDto = {
-        email: 'missingpass@example.com',
+        identifier: 'missingpass@example.com',
       };
 
       await request(app.getHttpServer())
@@ -454,9 +610,9 @@ describe('Auth E2E', () => {
         .expect(400);
     });
 
-    it('should fail with empty email', async () => {
+    it('should fail with empty identifier', async () => {
       const loginDto = {
-        email: '',
+        identifier: '',
         password: 'password123',
       };
 
@@ -468,20 +624,8 @@ describe('Auth E2E', () => {
 
     it('should fail with empty password', async () => {
       const loginDto = {
-        email: 'emptypass@example.com',
+        identifier: 'emptypass@example.com',
         password: '',
-      };
-
-      await request(app.getHttpServer())
-        .post('/auth/login')
-        .send(loginDto)
-        .expect(400);
-    });
-
-    it('should fail with invalid email format', async () => {
-      const loginDto = {
-        email: 'notanemail',
-        password: 'password123',
       };
 
       await request(app.getHttpServer())
@@ -492,7 +636,7 @@ describe('Auth E2E', () => {
 
     it('should fail with short password (< 6 characters)', async () => {
       const loginDto = {
-        email: 'shortpass@example.com',
+        identifier: 'shortpass@example.com',
         password: '12345', // Less than 6 characters
       };
 
@@ -502,9 +646,9 @@ describe('Auth E2E', () => {
         .expect(400);
     });
 
-    it('should fail with email as number', async () => {
+    it('should fail with identifier as number', async () => {
       const loginDto = {
-        email: 12345, // Not a string
+        identifier: 12345, // Not a string
         password: 'password123',
       };
 
@@ -516,7 +660,7 @@ describe('Auth E2E', () => {
 
     it('should fail with password as number', async () => {
       const loginDto = {
-        email: 'numberpass@example.com',
+        identifier: 'numberpass@example.com',
         password: 123456, // Not a string
       };
 
@@ -543,11 +687,11 @@ describe('Auth E2E', () => {
       const loginResponse = await request(app.getHttpServer())
         .post('/auth/login')
         .send({
-          email: 'me@example.com',
+          identifier: 'me@example.com',
           password: 'password123',
         });
 
-      const token = loginResponse.body.access_token;
+      const token = loginResponse.body.data.access_token;
 
       // Get profile
       const response = await request(app.getHttpServer())
@@ -555,9 +699,10 @@ describe('Auth E2E', () => {
         .set('Authorization', `Bearer ${token}`)
         .expect(200);
 
-      expect(response.body).toHaveProperty('id');
-      expect(response.body).toHaveProperty('email', 'me@example.com');
-      expect(response.body).not.toHaveProperty('password');
+      expect(response.body).toHaveProperty('status', 'success');
+      expect(response.body.data).toHaveProperty('id');
+      expect(response.body.data).toHaveProperty('email', 'me@example.com');
+      expect(response.body.data).not.toHaveProperty('password');
     });
 
     it('should fail without token', async () => {

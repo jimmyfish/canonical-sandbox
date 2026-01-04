@@ -69,7 +69,11 @@ describe('AuthController', () => {
       const result = await authController.register(registerDto);
 
       expect(authService.register).toHaveBeenCalledWith(registerDto);
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual({
+        status: 'success',
+        data: mockUser,
+        meta: undefined,
+      });
     });
 
     it('should throw ConflictException when email already exists', async () => {
@@ -108,9 +112,9 @@ describe('AuthController', () => {
   });
 
   describe('login', () => {
-    it('should login and return tokens', async () => {
+    it('should login with email and return tokens', async () => {
       const loginDto: LoginDto = {
-        email: 'test@example.com',
+        identifier: 'test@example.com',
         password: 'password123',
       };
 
@@ -125,12 +129,40 @@ describe('AuthController', () => {
       const result = await authController.login(loginDto);
 
       expect(authService.login).toHaveBeenCalledWith(loginDto);
-      expect(result).toEqual(loginResponse);
+      expect(result).toEqual({
+        status: 'success',
+        data: loginResponse,
+        meta: undefined,
+      });
+    });
+
+    it('should login with username and return tokens', async () => {
+      const loginDto: LoginDto = {
+        identifier: 'testuser',
+        password: 'password123',
+      };
+
+      const loginResponse = {
+        access_token: 'accessToken',
+        refresh_token: 'refreshToken',
+        user: mockUser,
+      };
+
+      authService.login.mockResolvedValue(loginResponse);
+
+      const result = await authController.login(loginDto);
+
+      expect(authService.login).toHaveBeenCalledWith(loginDto);
+      expect(result).toEqual({
+        status: 'success',
+        data: loginResponse,
+        meta: undefined,
+      });
     });
 
     it('should throw UnauthorizedException when user not found', async () => {
       const loginDto: LoginDto = {
-        email: 'nonexistent@example.com',
+        identifier: 'nonexistent@example.com',
         password: 'password123',
       };
 
@@ -146,7 +178,7 @@ describe('AuthController', () => {
 
     it('should throw UnauthorizedException when password is invalid', async () => {
       const loginDto: LoginDto = {
-        email: 'test@example.com',
+        identifier: 'test@example.com',
         password: 'wrongpassword',
       };
 
@@ -173,7 +205,11 @@ describe('AuthController', () => {
       const result = await authController.refresh(refreshToken);
 
       expect(authService.refreshToken).toHaveBeenCalledWith(refreshToken);
-      expect(result).toEqual(refreshResponse);
+      expect(result).toEqual({
+        status: 'success',
+        data: refreshResponse,
+        meta: undefined,
+      });
     });
 
     it('should throw UnauthorizedException when refresh token is invalid', async () => {
@@ -203,7 +239,11 @@ describe('AuthController', () => {
       const result = await authController.logout(mockRequest);
 
       expect(authService.logout).toHaveBeenCalledWith(userId);
-      expect(result).toEqual(logoutResponse);
+      expect(result).toEqual({
+        status: 'success',
+        data: logoutResponse,
+        meta: undefined,
+      });
     });
   });
 
@@ -219,7 +259,11 @@ describe('AuthController', () => {
       const result = await authController.getProfile(mockRequest);
 
       expect(authService.validateUser).toHaveBeenCalledWith(userId);
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual({
+        status: 'success',
+        data: mockUser,
+        meta: undefined,
+      });
     });
 
     it('should throw UnauthorizedException when user not found', async () => {

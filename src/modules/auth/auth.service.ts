@@ -41,7 +41,9 @@ export class AuthService {
   }
 
   async login(loginDto: LoginDto) {
-    const user = await this.userRepository.findByEmail(loginDto.email);
+    const user = await this.userRepository.findByUsernameOrEmail(
+      loginDto.identifier,
+    );
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }

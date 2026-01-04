@@ -1,20 +1,21 @@
 import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service';
+import { createSuccessResponse } from '@common/helpers/response.helper';
 
 @Controller()
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
   @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  getHello() {
+    return createSuccessResponse(this.appService.getHello());
   }
 
   @Get('health')
   getHealth() {
-    return {
+    return createSuccessResponse({
       status: 'ok',
       timestamp: new Date().toISOString(),
-    };
+    });
   }
 }

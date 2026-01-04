@@ -14,43 +14,51 @@ import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
+import { createSuccessResponse } from '@common/helpers/response.helper';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
+  async create(@Body() createUserDto: CreateUserDto) {
+    return createSuccessResponse(await this.usersService.create(createUserDto));
   }
 
   @Get()
   @UseGuards(JwtAuthGuard)
-  findAll() {
-    return this.usersService.findAll();
+  async findAll() {
+    return createSuccessResponse(await this.usersService.findAll());
   }
 
   @Get('profile')
   @UseGuards(JwtAuthGuard)
-  getProfile(@Request() req: ExpressRequest & { user: { sub: string } }) {
-    return this.usersService.findOne(req.user.sub);
+  async getProfile(
+    @Request() req: ExpressRequest & { user: { sub: string } },
+  ) {
+    return createSuccessResponse(
+      await this.usersService.findOne(req.user.sub),
+    );
   }
 
   @Get(':id')
   @UseGuards(JwtAuthGuard)
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(id);
+  async findOne(@Param('id') id: string) {
+    return createSuccessResponse(await this.usersService.findOne(id));
   }
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard)
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.usersService.update(id, updateUserDto);
+  async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+    return createSuccessResponse(
+      await this.usersService.update(id, updateUserDto),
+    );
   }
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard)
-  remove(@Param('id') id: string) {
-    return this.usersService.remove(id);
+  async remove(@Param('id') id: string) {
+    await this.usersService.remove(id);
+    return createSuccessResponse({ message: 'User deleted successfully' });
   }
 }

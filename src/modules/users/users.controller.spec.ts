@@ -80,7 +80,11 @@ describe('UsersController', () => {
       const result = await usersController.create(createUserDto);
 
       expect(usersService.create).toHaveBeenCalledWith(createUserDto);
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual({
+        status: 'success',
+        data: mockUser,
+        meta: undefined,
+      });
     });
   });
 
@@ -92,7 +96,11 @@ describe('UsersController', () => {
       const result = await usersController.findAll();
 
       expect(usersService.findAll).toHaveBeenCalled();
-      expect(result).toEqual(users);
+      expect(result).toEqual({
+        status: 'success',
+        data: users,
+        meta: undefined,
+      });
     });
   });
 
@@ -108,7 +116,11 @@ describe('UsersController', () => {
       const result = await usersController.getProfile(mockRequest);
 
       expect(usersService.findOne).toHaveBeenCalledWith(userId);
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual({
+        status: 'success',
+        data: mockUser,
+        meta: undefined,
+      });
     });
   });
 
@@ -120,7 +132,11 @@ describe('UsersController', () => {
       const result = await usersController.findOne(userId);
 
       expect(usersService.findOne).toHaveBeenCalledWith(userId);
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual({
+        status: 'success',
+        data: mockUser,
+        meta: undefined,
+      });
     });
   });
 
@@ -137,7 +153,11 @@ describe('UsersController', () => {
       const result = await usersController.update(userId, updateUserDto);
 
       expect(usersService.update).toHaveBeenCalledWith(userId, updateUserDto);
-      expect(result).toEqual(updatedUser);
+      expect(result).toEqual({
+        status: 'success',
+        data: updatedUser,
+        meta: undefined,
+      });
     });
   });
 

@@ -11,6 +11,7 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
+import { createSuccessResponse } from '@common/helpers/response.helper';
 
 @Controller('auth')
 export class AuthController {
@@ -18,28 +19,32 @@ export class AuthController {
 
   @Post('register')
   async register(@Body() registerDto: RegisterDto) {
-    return this.authService.register(registerDto);
+    return createSuccessResponse(await this.authService.register(registerDto));
   }
 
   @Post('login')
   async login(@Body() loginDto: LoginDto) {
-    return this.authService.login(loginDto);
+    return createSuccessResponse(await this.authService.login(loginDto));
   }
 
   @Post('refresh')
   async refresh(@Body('refresh_token') refreshToken: string) {
-    return this.authService.refreshToken(refreshToken);
+    return createSuccessResponse(
+      await this.authService.refreshToken(refreshToken),
+    );
   }
 
   @Post('logout')
   @UseGuards(JwtAuthGuard)
   async logout(@Request() req: ExpressRequest & { user: { sub: string } }) {
-    return this.authService.logout(req.user.sub);
+    return createSuccessResponse(await this.authService.logout(req.user.sub));
   }
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
   async getProfile(@Request() req: ExpressRequest & { user: { sub: string } }) {
-    return this.authService.validateUser(req.user.sub);
+    return createSuccessResponse(
+      await this.authService.validateUser(req.user.sub),
+    );
   }
 }

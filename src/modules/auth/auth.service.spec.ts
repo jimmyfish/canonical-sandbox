@@ -38,6 +38,7 @@ describe('AuthService', () => {
     userRepository = {
       findByEmail: vi.fn(),
       findByUsername: vi.fn(),
+      findByUsernameOrEmail: vi.fn(),
       createUser: vi.fn(),
       findOneById: vi.fn(),
     } as any;
@@ -123,14 +124,69 @@ describe('AuthService', () => {
     });
   });
 
-  describe('login', () => {
-    it('should login successfully and return tokens', async () => {
-      const loginDto: LoginDto = {
-        email: 'test@example.com',
+  describe('username validation', () => {
+    it('should accept valid username with lowercase letters', async () => {
+      const registerDto: RegisterDto = {
+        username: 'validuser',
+        email: 'valid@example.com',
         password: 'password123',
       };
 
-      vi.mocked(userRepository.findByEmail).mockResolvedValue(mockUser);
+      vi.mocked(userRepository.findByEmail).mockResolvedValue(null);
+      vi.mocked(userRepository.findByUsername).mockResolvedValue(null);
+      vi.mocked(bcrypt.hash).mockResolvedValue('hashedPassword' as never);
+      vi.mocked(userRepository.createUser).mockResolvedValue(mockUser);
+
+      await authService.register(registerDto);
+
+      expect(userRepository.createUser).toHaveBeenCalled();
+    });
+
+    it('should accept valid username with numbers', async () => {
+      const registerDto: RegisterDto = {
+        username: 'user123',
+        email: 'user123@example.com',
+        password: 'password123',
+      };
+
+      vi.mocked(userRepository.findByEmail).mockResolvedValue(null);
+      vi.mocked(userRepository.findByUsername).mockResolvedValue(null);
+      vi.mocked(bcrypt.hash).mockResolvedValue('hashedPassword' as never);
+      vi.mocked(userRepository.createUser).mockResolvedValue(mockUser);
+
+      await authService.register(registerDto);
+
+      expect(userRepository.createUser).toHaveBeenCalled();
+    });
+
+    it('should accept valid username with underscore', async () => {
+      const registerDto: RegisterDto = {
+        username: 'user_name',
+        email: 'user_name@example.com',
+        password: 'password123',
+      };
+
+      vi.mocked(userRepository.findByEmail).mockResolvedValue(null);
+      vi.mocked(userRepository.findByUsername).mockResolvedValue(null);
+      vi.mocked(bcrypt.hash).mockResolvedValue('hashedPassword' as never);
+      vi.mocked(userRepository.createUser).mockResolvedValue(mockUser);
+
+      await authService.register(registerDto);
+
+      expect(userRepository.createUser).toHaveBeenCalled();
+    });
+  });
+
+  describe('login', () => {
+    it('should login successfully with email and return tokens', async () => {
+      const loginDto: LoginDto = {
+        identifier: 'test@example.com',
+        password: 'password123',
+      };
+
+      vi.mocked(userRepository.findByUsernameOrEmail).mockResolvedValue(
+        mockUser,
+      );
       vi.mocked(bcrypt.compare).mockResolvedValue(true as never);
       vi.mocked(jwtService.signAsync).mockResolvedValueOnce('accessToken');
       vi.mocked(jwtService.signAsync).mockResolvedValueOnce('refreshToken');
@@ -138,7 +194,44 @@ describe('AuthService', () => {
 
       const result = await authService.login(loginDto);
 
-      expect(userRepository.findByEmail).toHaveBeenCalledWith(loginDto.email);
+      expect(userRepository.findByUsernameOrEmail).toHaveBeenCalledWith(
+        loginDto.identifier,
+      );
+      expect(bcrypt.compare).toHaveBeenCalledWith(
+        loginDto.password,
+        mockUser.password,
+      );
+      expect(jwtService.signAsync).toHaveBeenCalledTimes(2);
+      expect(redisService.set).toHaveBeenCalledWith(
+        `refresh_token:${mockUser.id}`,
+        'refreshToken',
+        7 * 24 * 60 * 60,
+      );
+      expect(result).toHaveProperty('access_token');
+      expect(result).toHaveProperty('refresh_token');
+      expect(result).toHaveProperty('user');
+      expect(result.user.id).toBe(mockUser.id);
+    });
+
+    it('should login successfully with username and return tokens', async () => {
+      const loginDto: LoginDto = {
+        identifier: 'testuser',
+        password: 'password123',
+      };
+
+      vi.mocked(userRepository.findByUsernameOrEmail).mockResolvedValue(
+        mockUser,
+      );
+      vi.mocked(bcrypt.compare).mockResolvedValue(true as never);
+      vi.mocked(jwtService.signAsync).mockResolvedValueOnce('accessToken');
+      vi.mocked(jwtService.signAsync).mockResolvedValueOnce('refreshToken');
+      vi.mocked(redisService.set).mockResolvedValue(undefined);
+
+      const result = await authService.login(loginDto);
+
+      expect(userRepository.findByUsernameOrEmail).toHaveBeenCalledWith(
+        loginDto.identifier,
+      );
       expect(bcrypt.compare).toHaveBeenCalledWith(
         loginDto.password,
         mockUser.password,
@@ -157,11 +250,11 @@ describe('AuthService', () => {
 
     it('should throw UnauthorizedException if user not found', async () => {
       const loginDto: LoginDto = {
-        email: 'test@example.com',
+        identifier: 'test@example.com',
         password: 'password123',
       };
 
-      vi.mocked(userRepository.findByEmail).mockResolvedValue(null);
+      vi.mocked(userRepository.findByUsernameOrEmail).mockResolvedValue(null);
 
       await expect(authService.login(loginDto)).rejects.toThrow(
         UnauthorizedException,
@@ -171,11 +264,13 @@ describe('AuthService', () => {
 
     it('should throw UnauthorizedException if password is invalid', async () => {
       const loginDto: LoginDto = {
-        email: 'test@example.com',
+        identifier: 'test@example.com',
         password: 'wrongpassword',
       };
 
-      vi.mocked(userRepository.findByEmail).mockResolvedValue(mockUser);
+      vi.mocked(userRepository.findByUsernameOrEmail).mockResolvedValue(
+        mockUser,
+      );
       vi.mocked(bcrypt.compare).mockResolvedValue(false as never);
 
       await expect(authService.login(loginDto)).rejects.toThrow(

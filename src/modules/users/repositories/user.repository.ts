@@ -25,6 +25,15 @@ export class UserRepository extends Repository<User> {
     return this.findOne({ where: { email } });
   }
 
+  async findByUsernameOrEmail(identifier: string): Promise<User | null> {
+    // Try email first, then username
+    const userByEmail = await this.findOne({ where: { email: identifier } });
+    if (userByEmail) {
+      return userByEmail;
+    }
+    return this.findOne({ where: { username: identifier } });
+  }
+
   async createUser(userData: {
     username: string;
     email: string;

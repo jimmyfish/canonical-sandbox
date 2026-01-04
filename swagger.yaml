@@ -59,7 +59,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserResponse'
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data:
+                  id: 123e4567-e89b-12d3-a456-426614174000
+                  username: johndoe
+                  email: john@example.com
+                  firstName: John
+                  lastName: Doe
+                  isActive: true
+                  createdAt: 2024-01-01T00:00:00.000Z
+                  updatedAt: 2024-01-01T00:00:00.000Z
+                  deletedAt: null
         '409':
           description: User with email or username already exists
           content:
@@ -67,7 +79,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               example:
-                statusCode: 409
+                status: error
+                code: 409
                 message: User with this email already exists
         '400':
           description: Validation error
@@ -81,7 +94,7 @@ paths:
       tags:
         - Authentication
       summary: Login user
-      description: Authenticates a user and returns JWT tokens
+      description: Authenticates a user and returns JWT tokens. Can login with either username or email.
       operationId: login
       requestBody:
         required: true
@@ -90,7 +103,7 @@ paths:
             schema:
               $ref: '#/components/schemas/LoginDto'
             example:
-              email: john@example.com
+              identifier: john@example.com
               password: password123
       responses:
         '200':
@@ -98,7 +111,16 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LoginResponse'
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data:
+                  access_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                  refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                  user:
+                    id: 123e4567-e89b-12d3-a456-426614174000
+                    username: johndoe
+                    email: john@example.com
         '401':
           description: Invalid credentials
           content:
@@ -106,7 +128,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               example:
-                statusCode: 401
+                status: error
+                code: 401
                 message: Invalid credentials
         '400':
           description: Validation error
@@ -142,11 +165,11 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  access_token:
-                    type: string
-                    description: New JWT access token
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data:
+                  access_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
         '401':
           description: Invalid or expired refresh token
           content:
@@ -154,7 +177,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               example:
-                statusCode: 401
+                status: error
+                code: 401
                 message: Invalid refresh token
 
   /auth/logout:
@@ -172,11 +196,11 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    example: Logged out successfully
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data:
+                  message: Logged out successfully
         '401':
           description: Unauthorized
           content:
@@ -222,9 +246,19 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/UserResponse'
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data:
+                  - id: 123e4567-e89b-12d3-a456-426614174000
+                    username: johndoe
+                    email: john@example.com
+                    firstName: John
+                    lastName: Doe
+                    isActive: true
+                    createdAt: 2024-01-01T00:00:00.000Z
+                    updatedAt: 2024-01-01T00:00:00.000Z
+                    deletedAt: null
         '401':
           description: Unauthorized
           content:
@@ -256,7 +290,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserResponse'
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data:
+                  id: 123e4567-e89b-12d3-a456-426614174000
+                  username: johndoe
+                  email: john@example.com
+                  firstName: John
+                  lastName: Doe
+                  isActive: true
+                  createdAt: 2024-01-01T00:00:00.000Z
+                  updatedAt: 2024-01-01T00:00:00.000Z
+                  deletedAt: null
         '400':
           description: Validation error
           content:
@@ -279,7 +325,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserResponse'
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data:
+                  id: 123e4567-e89b-12d3-a456-426614174000
+                  username: johndoe
+                  email: john@example.com
+                  firstName: John
+                  lastName: Doe
+                  isActive: true
+                  createdAt: 2024-01-01T00:00:00.000Z
+                  updatedAt: 2024-01-01T00:00:00.000Z
+                  deletedAt: null
         '401':
           description: Unauthorized
           content:
@@ -311,7 +369,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserResponse'
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data:
+                  id: 123e4567-e89b-12d3-a456-426614174000
+                  username: johndoe
+                  email: john@example.com
+                  firstName: John
+                  lastName: Doe
+                  isActive: true
+                  createdAt: 2024-01-01T00:00:00.000Z
+                  updatedAt: 2024-01-01T00:00:00.000Z
+                  deletedAt: null
         '401':
           description: Unauthorized
           content:
@@ -357,7 +427,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserResponse'
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data:
+                  id: 123e4567-e89b-12d3-a456-426614174000
+                  username: johndoe
+                  email: john@example.com
+                  firstName: Jane
+                  lastName: Smith
+                  isActive: true
+                  createdAt: 2024-01-01T00:00:00.000Z
+                  updatedAt: 2024-01-01T00:00:00.000Z
+                  deletedAt: null
         '401':
           description: Unauthorized
           content:
@@ -400,11 +482,11 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    example: User deleted successfully
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data:
+                  message: User deleted successfully
         '401':
           description: Unauthorized
           content:
@@ -429,10 +511,12 @@ paths:
         '200':
           description: Hello world message
           content:
-            text/plain:
+            application/json:
               schema:
-                type: string
-                example: Hello World!
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data: Hello World!
 
   /health:
     get:
@@ -447,15 +531,12 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: ok
-                  timestamp:
-                    type: string
-                    format: date-time
-                    example: 2024-01-01T00:00:00.000Z
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                status: success
+                data:
+                  status: ok
+                  timestamp: 2024-01-01T00:00:00.000Z
 
 components:
   securitySchemes:
@@ -476,7 +557,13 @@ components:
         username:
           type: string
           minLength: 3
-          description: Unique username (minimum 3 characters)
+          pattern: '^[a-z0-9_]+$'
+          description: |
+            Unique username with the following rules:
+            - Minimum 3 characters
+            - Only lowercase letters, numbers, and underscores allowed
+            - No spaces or special characters (except underscore)
+            - Must be lowercase
           example: johndoe
         email:
           type: string
@@ -503,13 +590,13 @@ components:
     LoginDto:
       type: object
       required:
-        - email
+        - identifier
         - password
       properties:
-        email:
+        identifier:
           type: string
-          format: email
-          description: User email address
+          minLength: 1
+          description: Username or email address
           example: john@example.com
         password:
           type: string
@@ -528,7 +615,13 @@ components:
         username:
           type: string
           minLength: 3
-          description: Unique username (minimum 3 characters)
+          pattern: '^[a-z0-9_]+$'
+          description: |
+            Unique username with the following rules:
+            - Minimum 3 characters
+            - Only lowercase letters, numbers, and underscores allowed
+            - No spaces or special characters (except underscore)
+            - Must be lowercase
           example: johndoe
         email:
           type: string
@@ -558,7 +651,13 @@ components:
         username:
           type: string
           minLength: 3
-          description: Unique username (minimum 3 characters)
+          pattern: '^[a-z0-9_]+$'
+          description: |
+            Unique username with the following rules:
+            - Minimum 3 characters
+            - Only lowercase letters, numbers, and underscores allowed
+            - No spaces or special characters (except underscore)
+            - Must be lowercase
           example: johndoe
         email:
           type: string
@@ -656,19 +755,89 @@ components:
               format: email
               example: john@example.com
 
+    SuccessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Response status (always "success" for successful responses)
+          example: success
+        data:
+          description: Response data (can be any type - object, array, string, etc.)
+          oneOf:
+            - type: object
+            - type: array
+            - type: string
+            - type: number
+            - type: boolean
+        meta:
+          type: object
+          nullable: true
+          description: Optional metadata (pagination, country info, etc.)
+          properties:
+            pagination:
+              type: object
+              properties:
+                page:
+                  type: number
+                perPage:
+                  type: number
+                totalPages:
+                  type: number
+                total:
+                  type: number
+            country:
+              type: object
+              properties:
+                id:
+                  type: string
+                name:
+                  type: string
+                isoCode:
+                  type: string
+                pic:
+                  type: string
+                accent:
+                  type: string
+            lang:
+              type: string
+            language:
+              type: string
+            categories:
+              type: object
+              properties:
+                active:
+                  type: number
+                upcoming:
+                  type: number
+                archived:
+                  type: number
+                all:
+                  type: number
+                paid:
+                  type: number
+                pending:
+                  type: number
+                cancelled:
+                  type: number
+
     ErrorResponse:
       type: object
       properties:
-        statusCode:
+        status:
+          type: string
+          description: Response status (always "error" for error responses)
+          example: error
+        code:
           type: integer
           description: HTTP status code
           example: 400
         message:
-          type: string
-          description: Error message
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+          description: Error message or array of error messages
           example: Validation failed
-        error:
-          type: string
-          description: Error type
-          example: Bad Request
 
