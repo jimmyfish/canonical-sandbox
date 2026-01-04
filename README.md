@@ -39,7 +39,7 @@ For detailed information, refer to the individual documentation files listed abo
 - 💾 **PostgreSQL** - Relational database
 - 🔴 **Redis** - In-memory data store for caching and session management
 - 🔐 **JWT Authentication** - Secure token-based authentication
-- ✅ **Validation** - Request validation using class-validator
+- ✅ **Validation** - Request validation using Zod with nestjs-zod
 - 🎯 **TypeScript** - Full TypeScript support
 
 ## Prerequisites

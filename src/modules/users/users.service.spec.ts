@@ -19,6 +19,9 @@ describe('UsersService', () => {
     firstName: 'Test',
     lastName: 'User',
     isActive: true,
+    balance: 0,
+    rememberToken: undefined,
+    forgotToken: undefined,
     createdAt: new Date(),
     updatedAt: new Date(),
   };

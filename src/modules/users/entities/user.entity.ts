@@ -30,6 +30,15 @@ export class User {
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;
 
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
+  balance!: number;
+
+  @Column({ type: 'varchar', nullable: true })
+  rememberToken?: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  forgotToken?: string;
+
   @CreateDateColumn()
   createdAt!: Date;
 

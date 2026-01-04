@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../../app.module';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { AuthService } from './auth.service';
-import { User } from '../users/entities/user.entity';
+import { User } from '@modules/users/entities/user.entity';
 
 describe('Auth E2E', () => {
   let app: INestApplication;

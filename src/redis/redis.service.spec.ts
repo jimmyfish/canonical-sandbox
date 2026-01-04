@@ -18,7 +18,6 @@ describe('RedisService', () => {
       quit: vi.fn(),
     } as unknown as RedisClientType;
 
-    // @ts-expect-error - Bypassing NestJS DI for unit testing
     redisService = new RedisService(redisClient);
   });
 

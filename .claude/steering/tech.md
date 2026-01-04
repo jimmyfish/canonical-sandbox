@@ -15,7 +15,7 @@
 2. **Data Layer**: TypeORM entities and repositories
 3. **Cache Layer**: Redis for caching and session management
 4. **Authentication Layer**: JWT-based authentication with Passport
-5. **Validation Layer**: class-validator for request validation
+5. **Validation Layer**: Zod for request validation with nestjs-zod
 
 ## Backend Technology
 
@@ -58,7 +58,8 @@
 - **JWT**: @nestjs/jwt ^10.2.0
 - **Passport**: ^0.7.0 with passport-jwt ^4.0.1
 - **bcrypt**: ^5.1.1 for password hashing
-- **class-validator**: ^0.14.0 for request validation
+- **Zod**: ^4.3.5 for schema validation with type inference
+- **nestjs-zod**: ^5.0.1 for NestJS integration with ZodValidationPipe
 
 ### Configuration Management
 

@@ -3,7 +3,7 @@ import { UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtStrategy } from './jwt.strategy';
 import { AuthService } from '../auth.service';
-import { User } from '../../../users/entities/user.entity';
+import { User } from '@modules/users/entities/user.entity';
 
 describe('JwtStrategy', () => {
   let jwtStrategy: JwtStrategy;

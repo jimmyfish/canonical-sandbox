@@ -2,11 +2,11 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
-import { UserRepository } from '../../users/repositories/user.repository';
-import { RedisService } from '../../../redis/redis.service';
+import { UserRepository } from '@modules/users/repositories/user.repository';
+import { RedisService } from '@redis/redis.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { User } from '../../users/entities/user.entity';
+import { User } from '@modules/users/entities/user.entity';
 import * as bcrypt from 'bcrypt';
 
 vi.mock('bcrypt');
@@ -25,6 +25,9 @@ describe('AuthService', () => {
     firstName: 'Test',
     lastName: 'User',
     isActive: true,
+    balance: 0,
+    rememberToken: undefined,
+    forgotToken: undefined,
     createdAt: new Date(),
     updatedAt: new Date(),
   };

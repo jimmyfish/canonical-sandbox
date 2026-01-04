@@ -278,7 +278,7 @@ import { LocalHelper } from './helpers/local.helper';
 ### 4. Type Safety
 - Full TypeScript strict mode
 - Type-safe dependency injection
-- DTOs with class-validator for runtime validation
+- DTOs with Zod schemas for runtime validation and type inference
 
 ### 5. Migration-First Database Management
 - Entities are the source of truth
