@@ -181,13 +181,6 @@ Before running migrations, ensure:
 - Check migration status: `bun run typeorm migration:show -d src/config/data-source.ts`
 - Don't modify existing migrations, create new ones instead
 
-### UUID extension error
-
-- If you get UUID generation errors, you may need to enable the `uuid-ossp` extension
-- Create a manual migration for this: `bun run typeorm migration:create src/migrations/EnableUuidExtension`
-- Add this to the `up()` method: `await queryRunner.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');`
-- Or run manually in your database: `CREATE EXTENSION IF NOT EXISTS "uuid-ossp";`
-
 ### Migration generation shows no changes
 
 - This means your database schema already matches your entities
